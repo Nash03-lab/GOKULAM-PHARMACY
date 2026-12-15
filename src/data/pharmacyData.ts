@@ -145,46 +145,74 @@ export interface WhatsAppOrderPayload {
   areaOrAddress?: string;
   categories?: string[];
   willSendPrescription?: boolean;
+  lang?: 'en' | 'ta';
 }
 
 export function buildWhatsAppMessage(payload: WhatsAppOrderPayload): string {
-  const lines: string[] = ['Hello Gokulam Pharmacy, I would like to place an order.'];
+  const isTamil = payload.lang === 'ta';
+  const lines: string[] = [
+    isTamil
+      ? 'வணக்கம் கோகுலம் பார்மசி, நான் மருந்து ஆர்டர் செய்ய விரும்புகிறேன்.'
+      : 'Hello Gokulam Pharmacy, I would like to place an order.',
+  ];
 
   if (payload.categories && payload.categories.length > 0) {
-    lines.push(`Category: ${payload.categories.join(', ')}`);
+    lines.push(
+      `${isTamil ? 'பிரிவு' : 'Category'}: ${payload.categories.join(', ')}`
+    );
   }
 
   const trimmedItems = payload.itemsText.trim();
   if (trimmedItems) {
-    lines.push(`Medicines / Requirements:\n${trimmedItems}`);
+    lines.push(
+      `${isTamil ? 'மருந்துகள் / தேவைகள்' : 'Medicines / Requirements'}:\n${trimmedItems}`
+    );
   } else {
-    lines.push('Medicines / Requirements: I would like to enquire about medicine availability.');
+    lines.push(
+      isTamil
+        ? 'மருந்துகள் / தேவைகள்: மருந்துகளின் கையிருப்பு பற்றி விசாரிக்க விரும்புகிறேன்.'
+        : 'Medicines / Requirements: I would like to enquire about medicine availability.'
+    );
   }
 
   if (payload.willSendPrescription) {
-    lines.push('Prescription: I will attach my doctor prescription photo in this chat.');
+    lines.push(
+      isTamil
+        ? 'மருந்துச் சீட்டு: இந்த WhatsApp உரையாடலில் எனது மருத்துவரின் மருந்துச் சீட்டு புகைப்படத்தை இணைப்பேன்.'
+        : 'Prescription: I will attach my doctor prescription photo in this chat.'
+    );
   }
 
   if (payload.fulfillment) {
     lines.push(
-      `Preferred Option: ${
+      `${isTamil ? 'விருப்பமான முறை' : 'Preferred Option'}: ${
         payload.fulfillment === 'delivery'
-          ? 'Neighborhood Delivery Support'
+          ? isTamil
+            ? 'உள்ளூர் டெலிவரி உதவி'
+            : 'Neighborhood Delivery Support'
+          : isTamil
+          ? 'கடையில் நேரில் பெற (காத்திருப்பு இல்லை)'
           : 'Counter Pickup (Save Waiting Time)'
       }`
     );
   }
 
   if (payload.customerName?.trim()) {
-    lines.push(`Name: ${payload.customerName.trim()}`);
+    lines.push(
+      `${isTamil ? 'பெயர்' : 'Name'}: ${payload.customerName.trim()}`
+    );
   }
 
   if (payload.customerPhone?.trim()) {
-    lines.push(`Phone: ${payload.customerPhone.trim()}`);
+    lines.push(
+      `${isTamil ? 'தொலைபேசி' : 'Phone'}: ${payload.customerPhone.trim()}`
+    );
   }
 
   if (payload.areaOrAddress?.trim()) {
-    lines.push(`Area / Address: ${payload.areaOrAddress.trim()}`);
+    lines.push(
+      `${isTamil ? 'பகுதி / முகவரி' : 'Area / Address'}: ${payload.areaOrAddress.trim()}`
+    );
   }
 
   return lines.join('\n\n');

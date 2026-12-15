@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Header from './components/Header';
 import HeroSection from './components/HeroSection';
 import TrustStrip from './components/TrustStrip';
@@ -11,6 +11,7 @@ import AboutSection from './components/AboutSection';
 import ProductsSection from './components/ProductsSection';
 import Footer from './components/Footer';
 import OrderModal from './components/OrderModal';
+import type { Language } from './data/translations';
 
 interface OrderModalState {
   isOpen: boolean;
@@ -19,10 +20,30 @@ interface OrderModalState {
   customerName?: string;
 }
 
+const LANG_STORAGE_KEY = 'gokulam_pharmacy_lang';
+
 export default function App() {
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      return saved === 'ta' ? 'ta' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
   const [modalState, setModalState] = useState<OrderModalState>({
     isOpen: false,
   });
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }, [lang]);
 
   const handleOpenOrderModal = (
     categoryId?: string,
@@ -43,18 +64,29 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#232B27]">
-      <Header onOpenOrderModal={() => handleOpenOrderModal()} />
+      <Header
+        lang={lang}
+        onChangeLang={setLang}
+        onOpenOrderModal={() => handleOpenOrderModal()}
+      />
 
       <main className="flex-1">
-        <HeroSection onOpenOrderModal={handleOpenOrderModal} />
-        <TrustStrip />
-        <AboutSection onOpenOrderModal={() => handleOpenOrderModal()} />
-        <ProductsSection onOpenOrderModal={handleOpenOrderModal} />
+        <HeroSection lang={lang} onOpenOrderModal={handleOpenOrderModal} />
+        <TrustStrip lang={lang} />
+        <AboutSection
+          lang={lang}
+          onOpenOrderModal={() => handleOpenOrderModal()}
+        />
+        <ProductsSection
+          lang={lang}
+          onOpenOrderModal={handleOpenOrderModal}
+        />
       </main>
 
-      <Footer onOpenOrderModal={() => handleOpenOrderModal()} />
+      <Footer lang={lang} onOpenOrderModal={() => handleOpenOrderModal()} />
 
       <OrderModal
+        lang={lang}
         isOpen={modalState.isOpen}
         onClose={handleCloseOrderModal}
         initialCategoryId={modalState.categoryId}
