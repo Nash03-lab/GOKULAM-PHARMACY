@@ -1,0 +1,6 @@
+{
+  "name": "Gokulam Pharmacy",
+  "description": "Gokulam Pharmacy in Ponniammanmedu, Chennai 600110 – Trusted local chemist since 1998 offering genuine prescription medicines, OTC remedies, and wellness essentials at West Thanigachalam Nagar. Call +91 98413 27856.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
